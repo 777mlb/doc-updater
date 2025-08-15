@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentation Suggestions</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            background: white;
+            padding: 24px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 24px;
+        }
+        .title {
+            font-size: 28px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin: 0 0 8px 0;
+        }
+        .subtitle {
+            color: #666;
+            margin: 0;
+        }
+        .actions {
+            margin-top: 16px;
+        }
+        .analyze-btn {
+            background: #007AFF;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .analyze-btn:hover {
+            background: #0056CC;
+        }
+        .analyze-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .demo-notice {
+            background: #E3F2FD;
+            color: #1976D2;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 14px;
+            margin: 12px 0;
+            display: none;
+        }
+        .suggestions-grid {
+            display: grid;
+            gap: 16px;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+        }
+        .suggestion-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-left: 4px solid;
+        }
+        .suggestion-card.high {
+            border-left-color: #FF3B30;
+        }
+        .suggestion-card.medium {
+            border-left-color: #FF9500;
+        }
+        .suggestion-card.low {
+            border-left-color: #34C759;
+        }
+        .suggestion-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+        .suggestion-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin: 0;
+            flex: 1;
+        }
+        .priority-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            text-transform: uppercase;
+            margin-left: 12px;
+        }
+        .priority-badge.high {
+            background: #FFE5E5;
+            color: #FF3B30;
+        }
+        .priority-badge.medium {
+            background: #FFF5E5;
+            color: #FF9500;
+        }
+        .priority-badge.low {
+            background: #E5F7E5;
+            color: #34C759;
+        }
+        .suggestion-meta {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 12px;
+        }
+        .suggestion-changes {
+            background: #f8f9fa;
+            border-radius: 4px;
+            padding: 12px;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #333;
+            max-height: 200px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            display: none;
+        }
+        .progress-container {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 16px;
+            display: none;
+        }
+        .progress-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #1a1a1a;
+        }
+        .progress-log {
+            background: #f8f9fa;
+            border-radius: 4px;
+            padding: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 13px;
+            line-height: 1.4;
+            color: #333;
+        }
+        .progress-item {
+            margin-bottom: 4px;
+            padding: 2px 0;
+        }
+        .progress-item:last-child {
+            margin-bottom: 0;
+            font-weight: 500;
+            color: #007AFF;
+        }
+        .error {
+            background: #FFE5E5;
+            color: #CC3300;
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 16px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="title">Documentation Suggestions</h1>
+            <p class="subtitle">
+                AI-powered suggestions for updating documentation based on code changes
+            </p>
+            <div class="demo-notice" id="demoNotice">
+                🎭 Demo Mode: Showing sample suggestions (add OPENAI_API_KEY to enable real analysis)
+            </div>
+            <div class="actions">
+                <button class="analyze-btn" id="analyzeBtn">
+                    Analyze Webhook
+                </button>
+            </div>
+        </div>
+
+        <div class="error" id="errorDiv"></div>
+        
+        <div class="loading" id="loadingDiv">
+            Analyzing code changes and generating suggestions...
+        </div>
+
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-title">Analysis Progress</div>
+            <div class="progress-log" id="progressLog"></div>
+        </div>
+
+        <div class="empty-state" id="emptyState">
+            <h3>No suggestions yet</h3>
+            <p>Click "Analyze Webhook" to generate documentation suggestions based on your mock webhook data.</p>
+        </div>
+
+        <div class="suggestions-grid" id="suggestionsGrid"></div>
+    </div>
+
+    <script>
+        let suggestions = [];
+        let loading = false;
+        let demoMode = false;
+
+        // DOM elements
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const loadingDiv = document.getElementById('loadingDiv');
+        const errorDiv = document.getElementById('errorDiv');
+        const emptyState = document.getElementById('emptyState');
+        const suggestionsGrid = document.getElementById('suggestionsGrid');
+        const demoNotice = document.getElementById('demoNotice');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressLog = document.getElementById('progressLog');
+
+        let eventSource = null;
+
+        function showError(message) {
+            errorDiv.textContent = 'Error: ' + message;
+            errorDiv.style.display = 'block';
+        }
+
+        function hideError() {
+            errorDiv.style.display = 'none';
+        }
+
+        function showLoading() {
+            loading = true;
+            analyzeBtn.textContent = 'Analyzing...';
+            analyzeBtn.disabled = true;
+            loadingDiv.style.display = 'none'; // Hide generic loading
+            progressContainer.style.display = 'block'; // Show progress instead
+            emptyState.style.display = 'none';
+            hideError();
+            
+            // Clear previous progress
+            progressLog.innerHTML = '';
+            
+            // Start listening for progress updates
+            startProgressStream();
+        }
+
+        function hideLoading() {
+            loading = false;
+            analyzeBtn.textContent = 'Analyze Webhook';
+            analyzeBtn.disabled = false;
+            loadingDiv.style.display = 'none';
+            progressContainer.style.display = 'none';
+            
+            // Stop listening for progress updates
+            if (eventSource) {
+                eventSource.close();
+                eventSource = null;
+            }
+        }
+
+        function startProgressStream() {
+            if (eventSource) {
+                eventSource.close();
+            }
+            
+            eventSource = new EventSource('/api/progress');
+            
+            eventSource.onmessage = function(event) {
+                const data = JSON.parse(event.data);
+                addProgressItem(data.message);
+            };
+            
+            eventSource.onerror = function(error) {
+                console.error('Progress stream error:', error);
+            };
+        }
+
+        function addProgressItem(message) {
+            const item = document.createElement('div');
+            item.className = 'progress-item';
+            item.textContent = message;
+            progressLog.appendChild(item);
+            
+            // Auto-scroll to bottom
+            progressLog.scrollTop = progressLog.scrollHeight;
+        }
+
+        function extractCommitInfo(reason) {
+            const match = reason.match(/commit: (.+)/);
+            return match ? match[1] : 'Unknown commit';
+        }
+
+        function extractLinesOfCode(changes) {
+            if (!changes || changes.length === 0) return 0;
+            const totalContent = changes.join('\n');
+            return totalContent.split('\n').length;
+        }
+
+        function createSuggestionCard(suggestion) {
+            const commit = extractCommitInfo(suggestion.reason);
+            const linesOfCode = extractLinesOfCode(suggestion.suggestedChanges);
+
+            const card = document.createElement('div');
+            card.className = `suggestion-card ${suggestion.priority}`;
+
+            card.innerHTML = `
+                <div class="suggestion-header">
+                    <h3 class="suggestion-title">${suggestion.docFile}</h3>
+                    <span class="priority-badge ${suggestion.priority}">${suggestion.priority}</span>
+                </div>
+                
+                <div class="suggestion-meta">
+                    <div><strong>Related Doc:</strong> ${suggestion.docFile}</div>
+                    <div><strong>Related Commit:</strong> ${commit}</div>
+                    <div><strong>Estimated Lines:</strong> ${linesOfCode}</div>
+                </div>
+
+                <div class="suggestion-changes">${suggestion.suggestedChanges.join('\n\n')}</div>
+            `;
+
+            return card;
+        }
+
+        function renderSuggestions() {
+            suggestionsGrid.innerHTML = '';
+            
+            if (suggestions.length === 0) {
+                emptyState.style.display = 'block';
+                suggestionsGrid.style.display = 'none';
+            } else {
+                emptyState.style.display = 'none';
+                suggestionsGrid.style.display = 'grid';
+                
+                suggestions.forEach(suggestion => {
+                    const card = createSuggestionCard(suggestion);
+                    suggestionsGrid.appendChild(card);
+                });
+            }
+
+            // Show/hide demo notice
+            if (demoMode) {
+                demoNotice.style.display = 'block';
+            } else {
+                demoNotice.style.display = 'none';
+            }
+        }
+
+        async function loadSuggestions() {
+            try {
+                const response = await fetch('/api/suggestions');
+                if (!response.ok) throw new Error('Failed to load suggestions');
+                const data = await response.json();
+                suggestions = data;
+                renderSuggestions();
+            } catch (err) {
+                showError(err.message);
+            }
+        }
+
+        async function analyzeWebhook() {
+            showLoading();
+            
+            try {
+                const response = await fetch('/api/analyze', { method: 'POST' });
+                if (!response.ok) throw new Error('Analysis failed');
+                
+                const result = await response.json();
+                if (result.success) {
+                    suggestions = result.suggestions;
+                    demoMode = result.demo || false;
+                    renderSuggestions();
+                } else {
+                    throw new Error(result.error || 'Analysis failed');
+                }
+            } catch (err) {
+                showError(err.message);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Event listeners
+        analyzeBtn.addEventListener('click', analyzeWebhook);
+
+        // Initial load
+        loadSuggestions();
+    </script>
+</body>
+</html>

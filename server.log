@@ -1,0 +1,173 @@
+
+> github-agent@1.0.0 server
+> ts-node server.ts
+
+[dotenv@17.2.1] injecting env (0) from ../.env -- tip: ⚙️  write to custom object with { processEnv: myObject }
+[dotenv@17.2.1] injecting env (1) from .env -- tip: ⚙️  suppress all logs with { quiet: true }
+🌐 Server running at http://localhost:3000
+🔧 Initializing DocWorkflowAgent...
+🚀 Starting analysis via web interface...
+🚀 Starting documentation update workflow...
+📋 Loading webhook payload from: /Users/matthewbusel/Documents/projects/github-agent/mock-webhook.json
+📂 Reading webhook payload from: /Users/matthewbusel/Documents/projects/github-agent/mock-webhook.json
+✓ Successfully parsed webhook payload
+✓ Loaded webhook for repository: 777mlb/doc-updater
+✓ Found 2 commits to analyze
+
+🚀 Processing all 2 commits in parallel...
+
+🔄 Starting commit: abc123de - "Add user authentication middleware"
+👤 Author: Developer <dev@example.com>
+📁 Files affected: 3
+🔍 Analyzing commit changes for documentation impact...
+📊 Found 3 relevant code changes
+🤖 AI agent analyzing code changes...
+
+🔄 Starting commit: def789gh - "Add Linear integration for enhanced context gathering before doc updates"
+👤 Author: Developer <dev@example.com>
+📁 Files affected: 5
+🔍 Analyzing commit changes for documentation impact...
+📊 Found 5 relevant code changes
+🤖 AI agent analyzing code changes...
+🔍 Analyzing code changes from commit: "Add new 'reset password' API endpoint allowing users to reset their password via email link. Updates User API documentation and adds new mailer dependency."
+📄 Analyzing new file: src/integrations/linear.ts
+📄 Analyzing new file: src/services/contextGatherer.ts
+📝 Analyzing modifications to: src/agents/docAgent.ts
+📝 Analyzing modifications to: package.json
+📝 Analyzing modifications to: .env.example
+✓ Code change analysis completed
+🔍 Analyzing code changes from commit: "Added support for 'ACME_API_KEY' environment variable in the Acme integration to allow API key-based authentication. Updated the Acme integration setup to optionally read the API key from the environment variable if not provided in the config file."
+📄 Analyzing new file: src/middleware/auth.ts
+📝 Analyzing modifications to: src/app.ts
+📝 Analyzing modifications to: README.md
+✓ Code change analysis completed
+📁 Scanning directory: root
+✓ Found 5 documentation files
+📁 Scanning directory: root
+✓ Found 5 documentation files
+📖 Reading file: index.mdx
+✓ Successfully read index.mdx (1816 characters)
+📖 Reading file: package.json
+❌ Failed to read package.json
+📖 Reading file: .env.example
+❌ Failed to read .env.example
+📖 Reading file: README.md
+❌ Failed to read README.md
+📁 Scanning directory: docs
+❌ Failed to scan directory: docs
+📖 Reading file: index.mdx
+✓ Successfully read index.mdx (1816 characters)
+✓ AI analysis complete
+📋 Generated detailed analysis for user-facing changes
+✓ AI analysis complete
+📋 Generated detailed analysis for user-facing changes
+
+✅ Workflow complete! Generated 2 documentation update suggestions
+🔧 Initializing DocWorkflowAgent...
+🚀 Starting analysis via web interface...
+🚀 Starting documentation update workflow...
+📋 Loading webhook payload from: /Users/matthewbusel/Documents/projects/github-agent/mock-webhook.json
+📂 Reading webhook payload from: /Users/matthewbusel/Documents/projects/github-agent/mock-webhook.json
+✓ Successfully parsed webhook payload
+✓ Loaded webhook for repository: 777mlb/doc-updater
+✓ Found 2 commits to analyze
+
+🚀 Processing all 2 commits in parallel...
+
+🔄 Starting commit: abc123de - "Add user authentication middleware"
+👤 Author: Developer <dev@example.com>
+📁 Files affected: 3
+🔍 Analyzing commit changes for documentation impact...
+📊 Found 3 relevant code changes
+🤖 AI agent analyzing code changes...
+
+🔄 Starting commit: def789gh - "Add Linear integration for enhanced context gathering before doc updates"
+👤 Author: Developer <dev@example.com>
+📁 Files affected: 5
+🔍 Analyzing commit changes for documentation impact...
+📊 Found 5 relevant code changes
+🤖 AI agent analyzing code changes...
+🔍 Analyzing code changes from commit: "Add support for GOOGLE_TRANSLATE_API_KEY environment variable for optional automatic translation feature"
+📄 Analyzing new file: src/middleware/auth.ts
+📝 Analyzing modifications to: src/app.ts
+📝 Analyzing modifications to: README.md
+✓ Code change analysis completed
+🔍 Analyzing code changes from commit: "Add support for OAuth2 authentication, including environment variables OAUTH_CLIENT_ID, OAUTH_CLIENT_SECRET, and redirect URI configuration. Updated authentication guide and example config."
+📄 Analyzing new file: src/integrations/linear.ts
+📄 Analyzing new file: src/services/contextGatherer.ts
+📝 Analyzing modifications to: src/agents/docAgent.ts
+📝 Analyzing modifications to: package.json
+📝 Analyzing modifications to: .env.example
+✓ Code change analysis completed
+📁 Scanning directory: root
+✓ Found 5 documentation files
+📁 Scanning directory: root
+✓ Found 5 documentation files
+📖 Reading file: README.md
+❌ Failed to read README.md
+📖 Reading file: index.mdx
+✓ Successfully read index.mdx (1816 characters)
+📖 Reading file: .env.example
+❌ Failed to read .env.example
+📖 Reading file: index.mdx
+✓ Successfully read index.mdx (1816 characters)
+✓ AI analysis complete
+📋 Generated detailed analysis for user-facing changes
+✓ AI analysis complete
+📋 Generated detailed analysis for user-facing changes
+
+✅ Workflow complete! Generated 2 documentation update suggestions
+🔧 Initializing DocWorkflowAgent...
+🚀 Starting analysis via web interface...
+🚀 Starting documentation update workflow...
+📋 Loading webhook payload from: /Users/matthewbusel/Documents/projects/github-agent/mock-webhook.json
+📂 Reading webhook payload from: /Users/matthewbusel/Documents/projects/github-agent/mock-webhook.json
+✓ Successfully parsed webhook payload
+✓ Loaded webhook for repository: 777mlb/doc-updater
+✓ Found 2 commits to analyze
+
+🚀 Processing all 2 commits in parallel...
+
+🔄 Starting commit: abc123de - "Add user authentication middleware"
+👤 Author: Developer <dev@example.com>
+📁 Files affected: 3
+🔍 Analyzing commit changes for documentation impact...
+📊 Found 3 relevant code changes
+🤖 AI agent analyzing code changes...
+
+🔄 Starting commit: def789gh - "Add Linear integration for enhanced context gathering before doc updates"
+👤 Author: Developer <dev@example.com>
+📁 Files affected: 5
+🔍 Analyzing commit changes for documentation impact...
+📊 Found 5 relevant code changes
+🤖 AI agent analyzing code changes...
+🔍 Analyzing code changes from commit: "Add support for configuring custom SMTP server via environment variables SMTP_HOST, SMTP_PORT, SMTP_USER, and SMTP_PASS. Update email sending logic to use these variables if set. Fallback to default SMTP settings if not provided."
+📄 Analyzing new file: src/integrations/linear.ts
+📄 Analyzing new file: src/services/contextGatherer.ts
+📝 Analyzing modifications to: src/agents/docAgent.ts
+📝 Analyzing modifications to: package.json
+📝 Analyzing modifications to: .env.example
+✓ Code change analysis completed
+🔍 Analyzing code changes from commit: "Add support for 'ACME_API_KEY' environment variable to enable integration with ACME external service. Document how to set and use this variable in configuration. If not set, ACME-related features will be disabled."
+📄 Analyzing new file: src/middleware/auth.ts
+📝 Analyzing modifications to: src/app.ts
+📝 Analyzing modifications to: README.md
+✓ Code change analysis completed
+📁 Scanning directory: root
+✓ Found 5 documentation files
+📁 Scanning directory: root
+✓ Found 5 documentation files
+📖 Reading file: README.md
+❌ Failed to read README.md
+📖 Reading file: index.mdx
+✓ Successfully read index.mdx (1816 characters)
+📖 Reading file: index.mdx
+✓ Successfully read index.mdx (1816 characters)
+📖 Reading file: .env.example
+❌ Failed to read .env.example
+✓ AI analysis complete
+📋 Generated detailed analysis for user-facing changes
+✓ AI analysis complete
+📋 Generated detailed analysis for user-facing changes
+
+✅ Workflow complete! Generated 2 documentation update suggestions

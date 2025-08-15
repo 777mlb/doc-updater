@@ -1,0 +1,77 @@
+{
+  "event_type": "push",
+  "repository": {
+    "name": "doc-updater",
+    "full_name": "777mlb/doc-updater"
+  },
+  "commits": [
+    {
+      "id": "abc123def456",
+      "message": "Add user authentication middleware",
+      "author": {
+        "name": "Developer",
+        "email": "dev@example.com"
+      },
+      "added": [
+        "src/middleware/auth.ts"
+      ],
+      "removed": [],
+      "modified": [
+        "src/app.ts",
+        "README.md"
+      ]
+    },
+    {
+      "id": "def789ghi012",
+      "message": "Add Linear integration for enhanced context gathering before doc updates",
+      "author": {
+        "name": "Developer",
+        "email": "dev@example.com"
+      },
+      "added": [
+        "src/integrations/linear.ts",
+        "src/services/contextGatherer.ts"
+      ],
+      "removed": [],
+      "modified": [
+        "src/agents/docAgent.ts",
+        "package.json",
+        ".env.example"
+      ]
+    }
+  ],
+  "code_changes": {
+    "src/middleware/auth.ts": {
+      "status": "added",
+      "content": "import jwt from 'jsonwebtoken';\nimport { Request, Response, NextFunction } from 'express';\n\nexport interface AuthRequest extends Request {\n  userId?: string;\n}\n\n/**\n * JWT Authentication middleware\n * Validates JWT tokens and extracts user ID\n * @param req - Express request object\n * @param res - Express response object  \n * @param next - Express next function\n */\nexport const authenticateToken = (req: AuthRequest, res: Response, next: NextFunction) => {\n  const authHeader = req.headers['authorization'];\n  const token = authHeader && authHeader.split(' ')[1];\n\n  if (!token) {\n    return res.status(401).json({ error: 'Access token required' });\n  }\n\n  jwt.verify(token, process.env.JWT_SECRET!, (err, decoded: any) => {\n    if (err) {\n      return res.status(403).json({ error: 'Invalid or expired token' });\n    }\n    \n    req.userId = decoded.userId;\n    next();\n  });\n};"
+    },
+    "src/app.ts": {
+      "status": "modified", 
+      "diff": "+import { authenticateToken } from './middleware/auth';\n+\n+// Protected routes\n+app.use('/api/protected', authenticateToken);"
+    },
+    "README.md": {
+      "status": "modified",
+      "diff": "+## Authentication\n+\n+This API uses JWT tokens for authentication. Include the token in the Authorization header:\n+\n+```\n+Authorization: Bearer <your-jwt-token>\n+```"
+    },
+    "src/integrations/linear.ts": {
+      "status": "added",
+      "content": "import { LinearClient } from '@linear/sdk';\n\nexport interface LinearIssue {\n  id: string;\n  title: string;\n  description?: string;\n  state: {\n    name: string;\n    type: string;\n  };\n  assignee?: {\n    name: string;\n    email: string;\n  };\n  labels: Array<{\n    name: string;\n    color: string;\n  }>;\n  team: {\n    name: string;\n  };\n}\n\nexport class LinearIntegration {\n  private client: LinearClient;\n\n  constructor(apiKey: string) {\n    this.client = new LinearClient({ apiKey });\n  }\n\n  /**\n   * Fetch Linear issue details by ID or identifier\n   * @param issueId - Linear issue ID or identifier (e.g., 'DOC-123')\n   * @returns Promise<LinearIssue | null>\n   */\n  async getIssue(issueId: string): Promise<LinearIssue | null> {\n    try {\n      const issue = await this.client.issue(issueId);\n      \n      if (!issue) {\n        console.log(`Linear issue ${issueId} not found`);\n        return null;\n      }\n\n      return {\n        id: issue.id,\n        title: issue.title,\n        description: issue.description || undefined,\n        state: {\n          name: issue.state?.name || 'Unknown',\n          type: issue.state?.type || 'Unknown'\n        },\n        assignee: issue.assignee ? {\n          name: issue.assignee.name,\n          email: issue.assignee.email\n        } : undefined,\n        labels: issue.labels?.nodes.map(label => ({\n          name: label.name,\n          color: label.color\n        })) || [],\n        team: {\n          name: issue.team?.name || 'Unknown'\n        }\n      };\n    } catch (error) {\n      console.error(`Error fetching Linear issue ${issueId}:`, error);\n      return null;\n    }\n  }\n\n  /**\n   * Search for Linear issues related to a commit message or feature\n   * @param query - Search query (commit message, feature name, etc.)\n   * @returns Promise<LinearIssue[]>\n   */\n  async searchIssues(query: string): Promise<LinearIssue[]> {\n    try {\n      const searchResult = await this.client.searchIssues({\n        query,\n        includeArchived: false\n      });\n\n      return searchResult.nodes.map(issue => ({\n        id: issue.id,\n        title: issue.title,\n        description: issue.description || undefined,\n        state: {\n          name: issue.state?.name || 'Unknown',\n          type: issue.state?.type || 'Unknown'\n        },\n        assignee: issue.assignee ? {\n          name: issue.assignee.name,\n          email: issue.assignee.email\n        } : undefined,\n        labels: issue.labels?.nodes.map(label => ({\n          name: label.name,\n          color: label.color\n        })) || [],\n        team: {\n          name: issue.team?.name || 'Unknown'\n        }\n      }));\n    } catch (error) {\n      console.error(`Error searching Linear issues for query '${query}':`, error);\n      return [];\n    }\n  }\n}"
+    },
+    "src/services/contextGatherer.ts": {
+      "status": "added", 
+      "content": "import { LinearIntegration, LinearIssue } from '../integrations/linear';\n\nexport interface FeatureContext {\n  linearIssues: LinearIssue[];\n  relatedFeatures: string[];\n  businessContext: string;\n  technicalDetails: string[];\n  userImpact: string;\n}\n\nexport class ContextGatherer {\n  private linearIntegration: LinearIntegration;\n\n  constructor(linearApiKey: string) {\n    this.linearIntegration = new LinearIntegration(linearApiKey);\n  }\n\n  /**\n   * Gather comprehensive context for a feature change before suggesting doc updates\n   * @param commitMessage - The commit message to analyze\n   * @param changedFiles - Array of file paths that were changed\n   * @returns Promise<FeatureContext>\n   */\n  async gatherFeatureContext(commitMessage: string, changedFiles: string[]): Promise<FeatureContext> {\n    console.log(`🔍 Gathering context for: \"${commitMessage}\"`);\n    \n    // Extract potential Linear issue references from commit message\n    const linearIssueRefs = this.extractLinearReferences(commitMessage);\n    const linearIssues: LinearIssue[] = [];\n    \n    // Fetch specific Linear issues if referenced\n    for (const issueRef of linearIssueRefs) {\n      const issue = await this.linearIntegration.getIssue(issueRef);\n      if (issue) {\n        linearIssues.push(issue);\n      }\n    }\n    \n    // Search for related Linear issues if no specific references found\n    if (linearIssues.length === 0) {\n      const searchResults = await this.linearIntegration.searchIssues(commitMessage);\n      linearIssues.push(...searchResults.slice(0, 3)); // Limit to top 3 results\n    }\n    \n    // Analyze changed files for technical context\n    const technicalDetails = this.analyzeTechnicalChanges(changedFiles);\n    \n    // Generate business context from Linear issues\n    const businessContext = this.generateBusinessContext(linearIssues);\n    \n    // Identify related features\n    const relatedFeatures = this.identifyRelatedFeatures(changedFiles, linearIssues);\n    \n    // Assess user impact\n    const userImpact = this.assessUserImpact(linearIssues, technicalDetails);\n    \n    return {\n      linearIssues,\n      relatedFeatures,\n      businessContext,\n      technicalDetails,\n      userImpact\n    };\n  }\n\n  private extractLinearReferences(commitMessage: string): string[] {\n    // Match patterns like DOC-123, ENG-456, etc.\n    const pattern = /\\b[A-Z]{2,}-\\d+\\b/g;\n    return commitMessage.match(pattern) || [];\n  }\n\n  private analyzeTechnicalChanges(changedFiles: string[]): string[] {\n    const details: string[] = [];\n    \n    for (const file of changedFiles) {\n      if (file.includes('middleware')) {\n        details.push('Middleware changes - may affect API request/response flow');\n      }\n      if (file.includes('integration') || file.includes('service')) {\n        details.push('New service integration - likely requires API documentation updates');\n      }\n      if (file.includes('auth')) {\n        details.push('Authentication changes - security documentation needs review');\n      }\n      if (file.includes('package.json')) {\n        details.push('Dependencies updated - installation/setup docs may need updates');\n      }\n      if (file.includes('.env')) {\n        details.push('Environment configuration changes - setup guide needs updates');\n      }\n    }\n    \n    return details;\n  }\n\n  private generateBusinessContext(linearIssues: LinearIssue[]): string {\n    if (linearIssues.length === 0) {\n      return 'No specific business context found in Linear.';\n    }\n    \n    const contexts = linearIssues.map(issue => {\n      const priority = issue.labels.find(label => label.name.toLowerCase().includes('priority'))?.name || 'Normal';\n      return `${issue.title} (${issue.state.name}) - Priority: ${priority}`;\n    });\n    \n    return `Related Linear issues: ${contexts.join('; ')}`;\n  }\n\n  private identifyRelatedFeatures(changedFiles: string[], linearIssues: LinearIssue[]): string[] {\n    const features = new Set<string>();\n    \n    // Extract features from file paths\n    changedFiles.forEach(file => {\n      if (file.includes('auth')) features.add('Authentication');\n      if (file.includes('integration')) features.add('Third-party Integrations');\n      if (file.includes('linear')) features.add('Linear Integration');\n      if (file.includes('doc')) features.add('Documentation System');\n    });\n    \n    // Extract features from Linear issue titles and labels\n    linearIssues.forEach(issue => {\n      issue.labels.forEach(label => {\n        if (label.name.toLowerCase().includes('feature')) {\n          features.add(label.name);\n        }\n      });\n    });\n    \n    return Array.from(features);\n  }\n\n  private assessUserImpact(linearIssues: LinearIssue[], technicalDetails: string[]): string {\n    const impacts: string[] = [];\n    \n    if (technicalDetails.some(detail => detail.includes('API'))) {\n      impacts.push('API users need updated integration examples');\n    }\n    \n    if (technicalDetails.some(detail => detail.includes('Authentication'))) {\n      impacts.push('Users must update authentication flow');\n    }\n    \n    if (technicalDetails.some(detail => detail.includes('Dependencies'))) {\n      impacts.push('Installation process may have changed');\n    }\n    \n    if (technicalDetails.some(detail => detail.includes('Environment'))) {\n      impacts.push('Environment setup requires new configuration');\n    }\n    \n    const priorityIssues = linearIssues.filter(issue => \n      issue.labels.some(label => label.name.toLowerCase().includes('high'))\n    );\n    \n    if (priorityIssues.length > 0) {\n      impacts.push('High priority feature - documentation updates are critical');\n    }\n    \n    return impacts.length > 0 ? impacts.join('; ') : 'Minimal user impact expected';\n  }\n}"
+    },
+    "src/agents/docAgent.ts": {
+      "status": "modified",
+      "diff": "+import { ContextGatherer } from '../services/contextGatherer';\n+\n+export class DocumentationAgent {\n+  private contextGatherer: ContextGatherer;\n+\n+  constructor(linearApiKey: string) {\n+    this.contextGatherer = new ContextGatherer(linearApiKey);\n+  }\n+\n+  async processCodeChanges(commitMessage: string, changedFiles: string[]) {\n+    // Gather Linear context before suggesting documentation updates\n+    const context = await this.contextGatherer.gatherFeatureContext(commitMessage, changedFiles);\n+    \n+    console.log('📋 Feature Context:', {\n+      businessContext: context.businessContext,\n+      relatedFeatures: context.relatedFeatures,\n+      userImpact: context.userImpact,\n+      linearIssues: context.linearIssues.map(issue => issue.title)\n+    });\n+    \n+    // Use this context to make more informed documentation suggestions\n+    return this.generateDocumentationSuggestions(context);\n+  }\n+}"
+    },
+    "package.json": {
+      "status": "modified",
+      "diff": "+    \"@linear/sdk\": \"^21.0.0\",\n+    \"@types/node\": \"^20.0.0\""
+    },
+    ".env.example": {
+      "status": "modified", 
+      "diff": "+# Linear Integration\n+LINEAR_API_KEY=your_linear_api_key_here\n+\n+# OpenAI Integration\n+OPENAI_API_KEY=your_openai_api_key_here"
+    }
+  }
+}
