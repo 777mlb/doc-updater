@@ -1,0 +1,30 @@
+{
+  "name": "github-agent",
+  "version": "1.0.0",
+  "main": "agent.js",
+  "scripts": {
+    "start": "node agents/doc_reader.js",
+    "dev": "ts-node agents/doc_reader.ts",
+    "build": "tsc agents/doc_reader.ts",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "openai",
+    "agent",
+    "documentation",
+    "summarization"
+  ],
+  "author": "",
+  "license": "ISC",
+  "description": "OpenAI agent for summarizing documentation files",
+  "dependencies": {
+    "@openai/agents": "^0.0.16",
+    "dotenv": "^17.2.1",
+    "zod": "<=3.25.67"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "ts-node": "^10.0.0",
+    "typescript": "^5.0.0"
+  }
+}
